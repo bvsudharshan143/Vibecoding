@@ -1,0 +1,576 @@
+{% extends "base.html" %}
+
+{% block title %}Login - Digital Public Asset Framework{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .login-container {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+    }
+
+    .login-card {
+        max-width: 500px;
+        width: 100%;
+        animation: fadeInUp 0.6s ease-out;
+    }
+
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .login-header {
+        background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+        padding: 30px;
+        border-radius: 15px 15px 0 0;
+        text-align: center;
+    }
+
+    .login-header i {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+
+    .form-floating {
+        position: relative;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-control {
+        height: 60px;
+        border: 2px solid #e2e8f0;
+        border-radius: 12px;
+        padding: 20px 16px 8px 16px;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary-color);
+        box-shadow: 0 0 0 0.25rem rgba(37, 99, 235, 0.15);
+        transform: translateY(-2px);
+    }
+
+    .form-floating > label {
+        padding: 1rem 0.75rem;
+        color: #64748b;
+    }
+
+    .input-group-text {
+        background: transparent;
+        border: 2px solid #e2e8f0;
+        border-left: none;
+        border-radius: 0 12px 12px 0;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .input-group-text:hover {
+        background: #f8fafc;
+        color: var(--primary-color);
+    }
+
+    .password-toggle {
+        position: absolute;
+        right: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #64748b;
+        transition: color 0.3s ease;
+        z-index: 10;
+    }
+
+    .password-toggle:hover {
+        color: var(--primary-color);
+    }
+
+    .btn-login {
+        height: 55px;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn-login::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.2);
+        transform: translate(-50%, -50%);
+        transition: width 0.6s, height 0.6s;
+    }
+
+    .btn-login:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+
+    .btn-login:active {
+        transform: scale(0.98);
+    }
+
+    .demo-card {
+        background: #f8fafc;
+        border: 2px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 20px;
+        transition: all 0.3s ease;
+    }
+
+    .demo-card:hover {
+        background: #f1f5f9;
+        border-color: var(--primary-color);
+    }
+
+    .demo-credential {
+        background: white;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 10px;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        border: 1px solid transparent;
+    }
+
+    .demo-credential:hover {
+        border-color: var(--primary-color);
+        transform: translateX(5px);
+        box-shadow: 0 2px 8px rgba(37, 99, 235, 0.15);
+    }
+
+    .demo-credential:last-child {
+        margin-bottom: 0;
+    }
+
+    .role-badge {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        text-transform: uppercase;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: white;
+        text-decoration: none;
+        padding: 10px 20px;
+        border-radius: 25px;
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+    }
+
+    .back-link:hover {
+        background: rgba(255, 255, 255, 0.2);
+        color: white;
+        transform: translateX(-5px);
+    }
+
+    .alert {
+        animation: slideDown 0.3s ease-out;
+    }
+
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .loading-overlay {
+        display: none;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 15px;
+        z-index: 1000;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .loading-overlay.active {
+        display: flex;
+    }
+
+    .spinner {
+        width: 50px;
+        height: 50px;
+        border: 4px solid #f3f4f6;
+        border-top: 4px solid var(--primary-color);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+
+    .feature-list {
+        list-style: none;
+        padding: 0;
+        margin: 20px 0 0 0;
+    }
+
+    .feature-list li {
+        padding: 8px 0;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .feature-list li i {
+        color: var(--success-color);
+        font-size: 1.2rem;
+    }
+
+    .security-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        background: #dcfce7;
+        color: #166534;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin-top: 15px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <div class="card border-0 shadow-lg">
+            <div class="login-header">
+                <i class="fas fa-shield-alt text-white"></i>
+                <h3 class="text-white mb-2 fw-bold">Secure Login</h3>
+                <p class="text-white-50 mb-0">
+                    <i class="fas fa-lock me-2"></i>
+                    Digital Public Asset Framework
+                </p>
+            </div>
+
+            <div class="card-body p-4 position-relative">
+                <!-- Loading Overlay -->
+                <div class="loading-overlay" id="loadingOverlay">
+                    <div class="text-center">
+                        <div class="spinner mx-auto mb-3"></div>
+                        <p class="text-muted mb-0">Authenticating...</p>
+                    </div>
+                </div>
+
+                <!-- Alert Container -->
+                <div id="alert-container"></div>
+
+                <!-- Login Form -->
+                <form id="login-form">
+                    <div class="form-floating mb-3">
+                        <input 
+                            type="text" 
+                            class="form-control" 
+                            id="username" 
+                            placeholder="Username"
+                            autocomplete="username"
+                            required
+                        >
+                        <label for="username">
+                            <i class="fas fa-user me-2"></i>Username
+                        </label>
+                    </div>
+
+                    <div class="form-floating mb-3 position-relative">
+                        <input 
+                            type="password" 
+                            class="form-control" 
+                            id="password" 
+                            placeholder="Password"
+                            autocomplete="current-password"
+                            required
+                            style="padding-right: 45px;"
+                        >
+                        <label for="password">
+                            <i class="fas fa-lock me-2"></i>Password
+                        </label>
+                        <i class="fas fa-eye password-toggle" id="togglePassword"></i>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        <input class="form-check-input" type="checkbox" id="rememberMe">
+                        <label class="form-check-label text-muted" for="rememberMe">
+                            Remember me for 24 hours
+                        </label>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-login w-100 mb-3">
+                        <i class="fas fa-sign-in-alt me-2"></i>
+                        <span id="loginButtonText">Login to Dashboard</span>
+                    </button>
+
+                    <div class="security-badge w-100 text-center justify-content-center">
+                        <i class="fas fa-shield-check"></i>
+                        <span>SHA-256 Encrypted Authentication</span>
+                    </div>
+                </form>
+
+                <!-- Demo Credentials -->
+                <div class="demo-card">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-key text-primary me-2"></i>
+                        <strong>Demo Credentials</strong>
+                    </div>
+                    <p class="text-muted small text-center mb-3">
+                        Click on any credential to auto-fill the form
+                    </p>
+
+                    <div class="demo-credential" onclick="fillCredentials('admin', 'admin123')">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-user-shield text-primary me-2"></i>
+                                <strong>Administrator</strong>
+                                <span class="role-badge bg-primary text-white ms-2">Full Access</span>
+                            </div>
+                            <i class="fas fa-arrow-right text-muted"></i>
+                        </div>
+                        <small class="text-muted d-block mt-1 ms-4">
+                            admin / admin123
+                        </small>
+                    </div>
+
+                    <div class="demo-credential" onclick="fillCredentials('auditor', 'auditor123')">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-user-check text-success me-2"></i>
+                                <strong>Auditor</strong>
+                                <span class="role-badge bg-success text-white ms-2">Verify</span>
+                            </div>
+                            <i class="fas fa-arrow-right text-muted"></i>
+                        </div>
+                        <small class="text-muted d-block mt-1 ms-4">
+                            auditor / auditor123
+                        </small>
+                    </div>
+
+                    <div class="demo-credential" onclick="fillCredentials('citizen', 'citizen123')">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <i class="fas fa-user text-info me-2"></i>
+                                <strong>Citizen</strong>
+                                <span class="role-badge bg-info text-white ms-2">View Only</span>
+                            </div>
+                            <i class="fas fa-arrow-right text-muted"></i>
+                        </div>
+                        <small class="text-muted d-block mt-1 ms-4">
+                            citizen / citizen123
+                        </small>
+                    </div>
+                </div>
+
+                <!-- Security Features -->
+                <ul class="feature-list">
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        <span>Secure session management</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        <span>Blockchain-verified authentication</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        <span>Complete audit trail logging</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Back to Home Link -->
+        <div class="text-center mt-4">
+            <a href="/" class="back-link">
+                <i class="fas fa-arrow-left"></i>
+                <span>Back to Home</span>
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Toggle password visibility
+        $('#togglePassword').on('click', function() {
+            const passwordField = $('#password');
+            const type = passwordField.attr('type') === 'password' ? 'text' : 'password';
+            passwordField.attr('type', type);
+            
+            // Toggle icon
+            $(this).toggleClass('fa-eye fa-eye-slash');
+        });
+
+        // Form submission
+        $('#login-form').on('submit', function(e) {
+            e.preventDefault();
+            
+            const username = $('#username').val().trim();
+            const password = $('#password').val();
+            
+            // Validation
+            if (!username || !password) {
+                showAlert('Please enter both username and password', 'warning');
+                return;
+            }
+
+            // Show loading overlay
+            $('#loadingOverlay').addClass('active');
+            $('#loginButtonText').text('Authenticating...');
+
+            // Submit login request
+            $.ajax({
+                url: '/login',
+                method: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify({
+                    username: username,
+                    password: password
+                }),
+                success: function(response) {
+                    if (response.success) {
+                        showAlert('Login successful! Redirecting...', 'success');
+                        
+                        // Redirect after short delay
+                        setTimeout(function() {
+                            window.location.href = '/dashboard';
+                        }, 1000);
+                    } else {
+                        hideLoading();
+                        showAlert(response.message || 'Login failed', 'danger');
+                    }
+                },
+                error: function(xhr) {
+                    hideLoading();
+                    
+                    let message = 'Login failed. Please check your credentials.';
+                    if (xhr.responseJSON && xhr.responseJSON.message) {
+                        message = xhr.responseJSON.message;
+                    } else if (xhr.status === 401) {
+                        message = 'Invalid username or password';
+                    } else if (xhr.status === 0) {
+                        message = 'Connection error. Please check your internet connection.';
+                    }
+                    
+                    showAlert(message, 'danger');
+                }
+            });
+        });
+
+        // Enter key on username field
+        $('#username').on('keypress', function(e) {
+            if (e.which === 13) {
+                $('#password').focus();
+                e.preventDefault();
+            }
+        });
+
+        // Auto-focus username field
+        $('#username').focus();
+    });
+
+    // Fill credentials function
+    function fillCredentials(username, password) {
+        $('#username').val(username);
+        $('#password').val(password);
+        
+        // Add visual feedback
+        $('#username, #password').addClass('border-primary');
+        setTimeout(function() {
+            $('#username, #password').removeClass('border-primary');
+        }, 1000);
+        
+        // Focus password field
+        $('#password').focus();
+    }
+
+    // Show alert function
+    function showAlert(message, type) {
+        const alertHtml = `
+            <div class="alert alert-${type} alert-dismissible fade show" role="alert">
+                <i class="fas fa-${getAlertIcon(type)} me-2"></i>
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+        `;
+        
+        $('#alert-container').html(alertHtml);
+        
+        // Auto-dismiss after 5 seconds
+        setTimeout(function() {
+            $('.alert').fadeOut('slow', function() {
+                $(this).remove();
+            });
+        }, 5000);
+    }
+
+    // Get alert icon based on type
+    function getAlertIcon(type) {
+        const icons = {
+            'success': 'check-circle',
+            'danger': 'exclamation-circle',
+            'warning': 'exclamation-triangle',
+            'info': 'info-circle'
+        };
+        return icons[type] || 'info-circle';
+    }
+
+    // Hide loading overlay
+    function hideLoading() {
+        $('#loadingOverlay').removeClass('active');
+        $('#loginButtonText').text('Login to Dashboard');
+    }
+</script>
+{% endblock %}

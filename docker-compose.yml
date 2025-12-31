@@ -1,0 +1,342 @@
+version: '3.8'
+
+# ============================================
+# Digital Public Asset Framework
+# Docker Compose Configuration
+# ============================================
+#
+# This configuration provides:
+# - Web application service
+# - PostgreSQL database (optional)
+# - Redis cache (optional)
+# - Nginx reverse proxy (optional)
+# - Persistent volumes for data
+# - Health checks
+# - Auto-restart policies
+#
+# Usage:
+#   Development: docker-compose up
+#   Production:  docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#   Stop:        docker-compose down
+#   Rebuild:     docker-compose up --build
+# ============================================
+
+services:
+  # --------------------------------------------
+  # Main Web Application
+  # --------------------------------------------
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: budget_blockchain_web
+    
+    ports:
+      - "${PORT:-5000}:5000"
+    
+    environment:
+      # Flask Configuration
+      - FLASK_APP=app.py
+      - FLASK_ENV=${FLASK_ENV:-production}
+      - SECRET_KEY=${SECRET_KEY:-change-this-secret-key-in-production}
+      
+      # Database Configuration (SQLite in container)
+      - DATABASE_URL=sqlite:////app/data/budget_blockchain.db
+      
+      # Blockchain Configuration
+      - BLOCKCHAIN_DIFFICULTY=${BLOCKCHAIN_DIFFICULTY:-4}
+      
+      # Server Configuration
+      - HOST=0.0.0.0
+      - PORT=5000
+      
+      # Security Settings
+      - SESSION_COOKIE_SECURE=${SESSION_COOKIE_SECURE:-True}
+      - SESSION_COOKIE_HTTPONLY=True
+      - WTF_CSRF_ENABLED=True
+      
+      # Optional: PostgreSQL connection (uncomment if using postgres service)
+      # - DATABASE_URL=postgresql://${POSTGRES_USER:-budgetapp}:${POSTGRES_PASSWORD:-changeme}@postgres:5432/${POSTGRES_DB:-budget_blockchain}
+      
+      # Optional: Redis connection (uncomment if using redis service)
+      # - REDIS_URL=redis://redis:6379/0
+      # - CACHE_TYPE=redis
+      # - CACHE_REDIS_URL=redis://redis:6379/0
+    
+    volumes:
+      # Persistent data storage
+      - app_data:/app/data
+      - app_logs:/app/logs
+      - app_backups:/app/backups
+      
+      # Optional: Mount uploads directory
+      - app_uploads:/app/uploads
+    
+    depends_on:
+      # Uncomment if using PostgreSQL
+      # postgres:
+      #   condition: service_healthy
+      
+      # Uncomment if using Redis
+      # redis:
+      #   condition: service_healthy
+      - dummy  # Placeholder, remove when adding real dependencies
+    
+    restart: unless-stopped
+    
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    networks:
+      - budget_network
+    
+    # Resource limits (adjust based on your needs)
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G
+        reservations:
+          cpus: '0.5'
+          memory: 512M
+
+  # --------------------------------------------
+  # Dummy Service (Remove when adding real services)
+  # --------------------------------------------
+  dummy:
+    image: alpine:latest
+    command: /bin/true
+    networks:
+      - budget_network
+
+  # --------------------------------------------
+  # PostgreSQL Database (Optional - Recommended for Production)
+  # --------------------------------------------
+  # Uncomment this section to use PostgreSQL instead of SQLite
+  
+  # postgres:
+  #   image: postgres:15-alpine
+  #   container_name: budget_blockchain_postgres
+  #   
+  #   environment:
+  #     - POSTGRES_USER=${POSTGRES_USER:-budgetapp}
+  #     - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-changeme}
+  #     - POSTGRES_DB=${POSTGRES_DB:-budget_blockchain}
+  #     - POSTGRES_INITDB_ARGS=--encoding=UTF8 --locale=en_US.UTF-8
+  #   
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #     - ./init-scripts:/docker-entrypoint-initdb.d  # Optional: initialization scripts
+  #   
+  #   ports:
+  #     - "${POSTGRES_PORT:-5432}:5432"
+  #   
+  #   restart: unless-stopped
+  #   
+  #   healthcheck:
+  #     test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-budgetapp}"]
+  #     interval: 10s
+  #     timeout: 5s
+  #     retries: 5
+  #   
+  #   networks:
+  #     - budget_network
+  #   
+  #   deploy:
+  #     resources:
+  #       limits:
+  #         cpus: '1.0'
+  #         memory: 1G
+  #       reservations:
+  #         cpus: '0.5'
+  #         memory: 512M
+
+  # --------------------------------------------
+  # Redis Cache (Optional - Recommended for Production)
+  # --------------------------------------------
+  # Uncomment this section to add Redis caching
+  
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: budget_blockchain_redis
+  #   
+  #   command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-changeme}
+  #   
+  #   volumes:
+  #     - redis_data:/data
+  #   
+  #   ports:
+  #     - "${REDIS_PORT:-6379}:6379"
+  #   
+  #   restart: unless-stopped
+  #   
+  #   healthcheck:
+  #     test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+  #     interval: 10s
+  #     timeout: 3s
+  #     retries: 5
+  #   
+  #   networks:
+  #     - budget_network
+  #   
+  #   deploy:
+  #     resources:
+  #       limits:
+  #         cpus: '0.5'
+  #         memory: 512M
+  #       reservations:
+  #         cpus: '0.25'
+  #         memory: 256M
+
+  # --------------------------------------------
+  # Nginx Reverse Proxy (Optional - For Production)
+  # --------------------------------------------
+  # Uncomment this section to add Nginx reverse proxy with SSL
+  
+  # nginx:
+  #   image: nginx:alpine
+  #   container_name: budget_blockchain_nginx
+  #   
+  #   ports:
+  #     - "80:80"
+  #     - "443:443"
+  #   
+  #   volumes:
+  #     - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+  #     - ./nginx/ssl:/etc/nginx/ssl:ro
+  #     - nginx_logs:/var/log/nginx
+  #   
+  #   depends_on:
+  #     web:
+  #       condition: service_healthy
+  #   
+  #   restart: unless-stopped
+  #   
+  #   healthcheck:
+  #     test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+  #     interval: 30s
+  #     timeout: 10s
+  #     retries: 3
+  #   
+  #   networks:
+  #     - budget_network
+  #   
+  #   deploy:
+  #     resources:
+  #       limits:
+  #         cpus: '0.5'
+  #         memory: 256M
+
+  # --------------------------------------------
+  # Backup Service (Optional - Automated Backups)
+  # --------------------------------------------
+  # Uncomment this section for automated database backups
+  
+  # backup:
+  #   image: alpine:latest
+  #   container_name: budget_blockchain_backup
+  #   
+  #   volumes:
+  #     - app_data:/source:ro
+  #     - app_backups:/backups
+  #   
+  #   command: >
+  #     sh -c "while true; do
+  #       echo 'Creating backup...'
+  #       tar -czf /backups/backup_$$(date +%Y%m%d_%H%M%S).tar.gz /source
+  #       echo 'Backup created'
+  #       find /backups -name 'backup_*.tar.gz' -mtime +30 -delete
+  #       sleep 86400
+  #     done"
+  #   
+  #   restart: unless-stopped
+  #   
+  #   networks:
+  #     - budget_network
+
+# ============================================
+# Volumes Configuration
+# ============================================
+volumes:
+  # Application data (database, uploads, etc.)
+  app_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./data
+  
+  # Application logs
+  app_logs:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./logs
+  
+  # Application backups
+  app_backups:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./backups
+  
+  # Uploads directory
+  app_uploads:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ./uploads
+  
+  # PostgreSQL data (uncomment if using postgres)
+  # postgres_data:
+  #   driver: local
+  
+  # Redis data (uncomment if using redis)
+  # redis_data:
+  #   driver: local
+  
+  # Nginx logs (uncomment if using nginx)
+  # nginx_logs:
+  #   driver: local
+
+# ============================================
+# Networks Configuration
+# ============================================
+networks:
+  budget_network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+# ============================================
+# Additional Configuration Files
+# ============================================
+#
+# Create these optional files for advanced configuration:
+#
+# 1. docker-compose.override.yml
+#    - Local development overrides
+#    - Not committed to version control
+#
+# 2. docker-compose.prod.yml
+#    - Production-specific settings
+#    - Used with: docker-compose -f docker-compose.yml -f docker-compose.prod.yml up
+#
+# 3. .dockerignore
+#    - Files to exclude from Docker build context
+#
+# 4. nginx/nginx.conf
+#    - Nginx reverse proxy configuration
+#
+# 5. init-scripts/
+#    - PostgreSQL initialization scripts
+#
+# ============================================

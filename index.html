@@ -1,0 +1,623 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Digital Public Asset Framework{% endblock %}
+
+{% block extra_css %}
+<style>
+    .hero-section {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.9), rgba(118, 75, 162, 0.9)),
+                    url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600"><rect fill="%23667eea" width="1200" height="600"/><g fill-opacity="0.1"><circle fill="%23fff" cx="200" cy="100" r="80"/><circle fill="%23fff" cx="800" cy="400" r="100"/><circle fill="%23fff" cx="1000" cy="200" r="60"/></g></svg>');
+        background-size: cover;
+        padding: 80px 0;
+        margin-top: -80px;
+        color: white;
+    }
+
+    .stat-card {
+        transition: all 0.3s ease;
+        cursor: default;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+        transition: left 0.5s;
+    }
+
+    .stat-card:hover::before {
+        left: 100%;
+    }
+
+    .feature-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        margin: 0 auto 20px;
+    }
+
+    .feature-card {
+        transition: all 0.3s ease;
+        height: 100%;
+        border: 1px solid #e2e8f0;
+    }
+
+    .feature-card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        border-color: var(--primary-color);
+    }
+
+    .implementation-card {
+        text-align: center;
+        padding: 30px;
+        height: 100%;
+        transition: all 0.3s ease;
+        border-radius: 15px;
+        background: white;
+    }
+
+    .implementation-card:hover {
+        transform: scale(1.05);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .implementation-icon {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+        0%, 100% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+    }
+
+    .blockchain-pulse {
+        animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+
+    .cta-button {
+        padding: 15px 40px;
+        font-size: 1.2rem;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        box-shadow: 0 5px 15px rgba(37, 99, 235, 0.3);
+    }
+
+    .cta-button:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 10px 25px rgba(37, 99, 235, 0.5);
+    }
+
+    .timeline {
+        position: relative;
+        padding: 20px 0;
+    }
+
+    .timeline::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 2px;
+        height: 100%;
+        background: var(--primary-color);
+    }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 30px;
+    }
+
+    .badge-custom {
+        padding: 10px 20px;
+        border-radius: 25px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    .loading-spinner {
+        display: inline-block;
+        width: 20px;
+        height: 20px;
+        border: 3px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        border-top-color: white;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 text-center">
+                <h1 class="display-2 fw-bold mb-4 animate__animated animate__fadeInDown">
+                    <i class="fas fa-link me-3"></i>
+                    Digital Public Asset Framework
+                </h1>
+                <p class="lead fs-3 mb-3 animate__animated animate__fadeInUp">
+                    Blockchain-Powered Transparency for Government Budgets
+                </p>
+                <p class="fs-4 mb-5 animate__animated animate__fadeInUp animate__delay-1s">
+                    Eliminating Corruption Through Immutable Ledgers & Smart Contracts
+                </p>
+                <div class="animate__animated animate__fadeInUp animate__delay-2s">
+                    <a href="/login" class="btn btn-light btn-lg cta-button me-3">
+                        <i class="fas fa-sign-in-alt me-2"></i>
+                        Access Dashboard
+                    </a>
+                    <a href="#features" class="btn btn-outline-light btn-lg cta-button">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Learn More
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Section -->
+<div class="container" style="margin-top: -50px;">
+    <div class="row g-4 mb-5">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <i class="fas fa-cube text-primary blockchain-pulse"></i>
+                <h3 id="total-blocks">
+                    <span class="loading-spinner"></span>
+                </h3>
+                <p class="text-muted mb-0">Blockchain Blocks</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <i class="fas fa-exchange-alt text-success"></i>
+                <h3 id="total-transactions">
+                    <span class="loading-spinner"></span>
+                </h3>
+                <p class="text-muted mb-0">Total Transactions</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <i class="fas fa-rupee-sign text-warning"></i>
+                <h3 id="total-amount">
+                    <span class="loading-spinner"></span>
+                </h3>
+                <p class="text-muted mb-0">Budget Allocated</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <i class="fas fa-shield-check text-info"></i>
+                <h3 id="blockchain-status">
+                    <span class="loading-spinner"></span>
+                </h3>
+                <p class="text-muted mb-0">Blockchain Status</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<section id="features" class="container mb-5">
+    <div class="text-center mb-5">
+        <h2 class="display-4 fw-bold mb-3">
+            <i class="fas fa-star text-warning me-2"></i>
+            Key Features
+        </h2>
+        <p class="lead text-muted">
+            Revolutionary technology bringing transparency to government finance
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3">
+            <div class="card feature-card">
+                <div class="card-body text-center">
+                    <div class="feature-icon bg-primary bg-opacity-10">
+                        <i class="fas fa-lock text-primary"></i>
+                    </div>
+                    <h5 class="card-title fw-bold mb-3">Immutable Ledgers</h5>
+                    <p class="card-text text-muted">
+                        Every transaction is time-stamped and cryptographically secured. 
+                        Once recorded, data cannot be altered or deleted without detection.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card feature-card">
+                <div class="card-body text-center">
+                    <div class="feature-icon bg-success bg-opacity-10">
+                        <i class="fas fa-file-contract text-success"></i>
+                    </div>
+                    <h5 class="card-title fw-bold mb-3">Smart Contracts</h5>
+                    <p class="card-text text-muted">
+                        Automated fund allocation based on verified milestones. 
+                        No human interference in disbursement processes.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card feature-card">
+                <div class="card-body text-center">
+                    <div class="feature-icon bg-info bg-opacity-10">
+                        <i class="fas fa-eye text-info"></i>
+                    </div>
+                    <h5 class="card-title fw-bold mb-3">Real-Time Auditing</h5>
+                    <p class="card-text text-muted">
+                        Citizens and auditors can monitor budget flow in real-time. 
+                        Complete transparency from allocation to disbursement.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card feature-card">
+                <div class="card-body text-center">
+                    <div class="feature-icon bg-warning bg-opacity-10">
+                        <i class="fas fa-signature text-warning"></i>
+                    </div>
+                    <h5 class="card-title fw-bold mb-3">Non-Repudiation</h5>
+                    <p class="card-text text-muted">
+                        Digital signatures ensure all parties are accountable. 
+                        No one can deny their involvement in transactions.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="bg-light py-5 mb-5">
+    <div class="container">
+        <div class="text-center mb-5">
+            <h2 class="display-4 fw-bold mb-3">
+                <i class="fas fa-cogs text-primary me-2"></i>
+                How It Works
+            </h2>
+            <p class="lead text-muted">
+                Simple, transparent, and secure transaction flow
+            </p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-3 text-center">
+                <div class="feature-icon bg-primary text-white mx-auto">
+                    <i class="fas fa-plus"></i>
+                </div>
+                <h5 class="mt-3 fw-bold">1. Create Transaction</h5>
+                <p class="text-muted">
+                    Government official creates budget allocation with complete details
+                </p>
+            </div>
+
+            <div class="col-md-3 text-center">
+                <div class="feature-icon bg-success text-white mx-auto">
+                    <i class="fas fa-signature"></i>
+                </div>
+                <h5 class="mt-3 fw-bold">2. Digital Signature</h5>
+                <p class="text-muted">
+                    Transaction signed cryptographically for non-repudiation
+                </p>
+            </div>
+
+            <div class="col-md-3 text-center">
+                <div class="feature-icon bg-info text-white mx-auto">
+                    <i class="fas fa-cube"></i>
+                </div>
+                <h5 class="mt-3 fw-bold">3. Blockchain Mining</h5>
+                <p class="text-muted">
+                    Transaction added to blockchain with Proof of Work
+                </p>
+            </div>
+
+            <div class="col-md-3 text-center">
+                <div class="feature-icon bg-warning text-white mx-auto">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <h5 class="mt-3 fw-bold">4. Public Verification</h5>
+                <p class="text-muted">
+                    Anyone can verify transaction and blockchain integrity
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Real-World Implementations -->
+<section class="container mb-5">
+    <div class="text-center mb-5">
+        <h2 class="display-4 fw-bold mb-3">
+            <i class="fas fa-globe text-success me-2"></i>
+            Real-World Implementations
+        </h2>
+        <p class="lead text-muted">
+            Inspired by actual government blockchain initiatives
+        </p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="implementation-card">
+                <div class="implementation-icon text-primary">
+                    🇵🇭
+                </div>
+                <h4 class="fw-bold mb-3">Philippines</h4>
+                <span class="badge bg-primary badge-custom mb-3">
+                    <i class="fas fa-calendar-alt me-1"></i> 2026 Budget
+                </span>
+                <p class="text-muted mb-3">
+                    <strong>DICT</strong> exploring Polygon blockchain for national budget 
+                    to expose procurement anomalies in infrastructure projects.
+                </p>
+                <div class="d-flex justify-content-center gap-2">
+                    <span class="badge bg-light text-dark">Polygon</span>
+                    <span class="badge bg-light text-dark">Public Sector</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="implementation-card">
+                <div class="implementation-icon text-success">
+                    🏦
+                </div>
+                <h4 class="fw-bold mb-3">World Bank</h4>
+                <span class="badge bg-success badge-custom mb-3">
+                    <i class="fas fa-project-diagram me-1"></i> FundsChain
+                </span>
+                <p class="text-muted mb-3">
+                    Pilot initiative enabling real-time tracking of commitments 
+                    and disbursements with automated financial reporting.
+                </p>
+                <div class="d-flex justify-content-center gap-2">
+                    <span class="badge bg-light text-dark">Hyperledger</span>
+                    <span class="badge bg-light text-dark">Global</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="implementation-card">
+                <div class="implementation-icon text-info">
+                    🇮🇳
+                </div>
+                <h4 class="fw-bold mb-3">India</h4>
+                <span class="badge bg-info badge-custom mb-3">
+                    <i class="fas fa-network-wired me-1"></i> National Framework
+                </span>
+                <p class="text-muted mb-3">
+                    National Blockchain Framework for permissioned applications 
+                    to reduce administrative friction in digital governance.
+                </p>
+                <div class="d-flex justify-content-center gap-2">
+                    <span class="badge bg-light text-dark">Permissioned</span>
+                    <span class="badge bg-light text-dark">Multi-Center</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Benefits Section -->
+<section class="bg-gradient py-5 mb-5" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <div class="container">
+        <div class="row align-items-center text-white">
+            <div class="col-lg-6 mb-4 mb-lg-0">
+                <h2 class="display-5 fw-bold mb-4">
+                    Why Blockchain for Government?
+                </h2>
+                <ul class="list-unstyled fs-5">
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle me-3"></i>
+                        <strong>Transparency:</strong> Public visibility of all transactions
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle me-3"></i>
+                        <strong>Accountability:</strong> Every action is traceable
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle me-3"></i>
+                        <strong>Security:</strong> Cryptographically protected data
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle me-3"></i>
+                        <strong>Efficiency:</strong> Automated processes reduce delays
+                    </li>
+                    <li class="mb-3">
+                        <i class="fas fa-check-circle me-3"></i>
+                        <strong>Trust:</strong> Restore citizen confidence in governance
+                    </li>
+                </ul>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="bg-white text-dark p-5 rounded-3 shadow-lg">
+                    <h3 class="fw-bold mb-4">System Impact</h3>
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <h2 class="text-primary fw-bold">0%</h2>
+                            <p class="mb-0">Data Tampering</p>
+                        </div>
+                        <div class="col-6">
+                            <h2 class="text-success fw-bold">100%</h2>
+                            <p class="mb-0">Traceability</p>
+                        </div>
+                        <div class="col-6">
+                            <h2 class="text-info fw-bold">24/7</h2>
+                            <p class="mb-0">Public Access</p>
+                        </div>
+                        <div class="col-6">
+                            <h2 class="text-warning fw-bold">∞</h2>
+                            <p class="mb-0">Data Retention</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Call to Action -->
+<section class="container text-center mb-5">
+    <div class="card border-0 shadow-lg">
+        <div class="card-body p-5">
+            <h2 class="display-5 fw-bold mb-4">
+                Ready to Experience Transparent Governance?
+            </h2>
+            <p class="lead text-muted mb-4">
+                Access the dashboard and explore how blockchain technology 
+                is revolutionizing government budget management.
+            </p>
+            <div class="d-flex justify-content-center gap-3 flex-wrap">
+                <a href="/login" class="btn btn-primary btn-lg cta-button">
+                    <i class="fas fa-sign-in-alt me-2"></i>
+                    Login to Dashboard
+                </a>
+                <a href="#features" class="btn btn-outline-primary btn-lg cta-button">
+                    <i class="fas fa-book me-2"></i>
+                    View Documentation
+                </a>
+            </div>
+            
+            <div class="mt-5 pt-4 border-top">
+                <p class="text-muted mb-3">
+                    <i class="fas fa-users me-2"></i>
+                    <strong>Demo Access Available</strong>
+                </p>
+                <div class="row g-3 text-start">
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <h6 class="fw-bold mb-2">
+                                <i class="fas fa-user-shield text-primary me-2"></i>
+                                Administrator
+                            </h6>
+                            <small class="text-muted d-block">Username: admin</small>
+                            <small class="text-muted d-block">Password: admin123</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <h6 class="fw-bold mb-2">
+                                <i class="fas fa-user-check text-success me-2"></i>
+                                Auditor
+                            </h6>
+                            <small class="text-muted d-block">Username: auditor</small>
+                            <small class="text-muted d-block">Password: auditor123</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <h6 class="fw-bold mb-2">
+                                <i class="fas fa-user text-info me-2"></i>
+                                Citizen
+                            </h6>
+                            <small class="text-muted d-block">Username: citizen</small>
+                            <small class="text-muted d-block">Password: citizen123</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    $(document).ready(function() {
+        // Load statistics with animation
+        loadStatistics();
+        verifyBlockchain();
+        
+        // Refresh every 30 seconds
+        setInterval(function() {
+            loadStatistics();
+            verifyBlockchain();
+        }, 30000);
+        
+        // Smooth scrolling for anchor links
+        $('a[href^="#"]').on('click', function(e) {
+            e.preventDefault();
+            const target = $(this.getAttribute('href'));
+            if (target.length) {
+                $('html, body').stop().animate({
+                    scrollTop: target.offset().top - 100
+                }, 1000);
+            }
+        });
+    });
+    
+    function loadStatistics() {
+        $.get('/api/statistics', function(data) {
+            // Animate numbers
+            animateValue('total-blocks', 0, data.total_blocks, 1000);
+            animateValue('total-transactions', 0, data.total_transactions, 1000);
+            
+            // Format amount in Crores
+            const amountInCrores = (data.total_amount / 10000000).toFixed(2);
+            $('#total-amount').html('₹' + amountInCrores + 'Cr');
+        }).fail(function() {
+            $('#total-blocks').html('<i class="fas fa-exclamation-triangle text-danger"></i>');
+            $('#total-transactions').html('<i class="fas fa-exclamation-triangle text-danger"></i>');
+            $('#total-amount').html('<i class="fas fa-exclamation-triangle text-danger"></i>');
+        });
+    }
+    
+    function verifyBlockchain() {
+        $.get('/api/blockchain/verify', function(data) {
+            if (data.valid) {
+                $('#blockchain-status').html('<i class="fas fa-check-circle text-success"></i>');
+            } else {
+                $('#blockchain-status').html('<i class="fas fa-times-circle text-danger"></i>');
+            }
+        }).fail(function() {
+            $('#blockchain-status').html('<i class="fas fa-exclamation-triangle text-danger"></i>');
+        });
+    }
+    
+    function animateValue(id, start, end, duration) {
+        const element = $('#' + id);
+        const range = end - start;
+        const increment = end > start ? 1 : -1;
+        const stepTime = Math.abs(Math.floor(duration / range));
+        let current = start;
+        
+        const timer = setInterval(function() {
+            current += increment;
+            element.text(current);
+            if (current == end) {
+                clearInterval(timer);
+            }
+        }, stepTime);
+    }
+</script>
+{% endblock %}
